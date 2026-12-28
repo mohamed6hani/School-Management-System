@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+}
+
+/*
+ * Redefine what `dark:` means. Tailwind's default is the prefers-color-scheme
+ * media query, which the user cannot override — the whole point of the theme
+ * switcher. Keying it to an attribute on <html> instead lets an explicit choice
+ * win, and every existing `dark:` class in the app keeps working untouched.
+ *
+ * The media block is the no-JS fallback: if the pre-paint script never runs,
+ * there is no data-theme at all, and the OS preference still applies.
+ */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(html:not([data-theme]), html:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
+
+/* Native UI — scrollbars, form controls, autofill — follows the theme too. */
+:root {
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) {
+    color-scheme: dark;
+  }
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+
+  /*
+   * Fluid root size — this is what makes the whole UI scale to the screen.
+   * Every size in this app comes from rem-based Tailwind scales (type,
+   * spacing, sidebar width, max-widths), so scaling the root scales all of
+   * them together, instead of leaving 16px text marooned on a 4K panel.
+   *
+   * 16px up to a 1280px-wide viewport, growing to 20px at 2560px and holding
+   * there. Anchored on a rem term rather than raw vw so the user's own
+   * browser font-size setting still multiplies through, and so page zoom
+   * behaves normally (zoom shrinks the CSS viewport, which walks this back
+   * down the curve and reflows rather than squeezing).
+   */
+  font-size: clamp(1rem, 0.75rem + 0.3125vw, 1.25rem);
+}
+
+body {
+  @apply bg-zinc-50 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100;
+  font-family: var(--font-sans);
+}
+
+/*
+ * Shared classes are declared with @utility rather than as plain CSS rules.
+ * In Tailwind v4 only registered utilities can be composed with @apply, so a
+ * plain `.btn { }` would make `@apply btn` inside .btn-primary fail at build.
+ */
+
+/* Wide tables scroll inside their own container rather than the page. */
+@utility scroll-x {
+  @apply -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0;
+}
+
+@utility card {
+  @apply rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900;
+}
+
+@utility label {
+  @apply text-xs font-medium tracking-wide text-zinc-500 uppercase dark:text-zinc-400;
+}
+
+@utility input {
+  @apply w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900
+         outline-none transition placeholder:text-zinc-400
+         focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20
+         dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm
+         font-medium transition disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+@utility btn-primary {
+  @apply btn bg-indigo-600 text-white hover:bg-indigo-500 active:bg-indigo-700;
+}
+
+@utility btn-ghost {
+  @apply btn border border-zinc-300 text-zinc-700 hover:bg-zinc-100
+         dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800;
+}
+
+/*
+ * The theme toggle's selected option is highlighted purely in CSS, from the
+ * data-theme-choice attribute the pre-paint script already set. Doing it this
+ * way (rather than from React state) means the correct option is lit on the
+ * very first paint, and the server and client render identical markup — no
+ * hydration mismatch, no flicker of the wrong option being selected.
+ */
+[data-theme-choice="light"] .theme-opt[data-theme-value="light"],
+[data-theme-choice="dark"] .theme-opt[data-theme-value="dark"],
+[data-theme-choice="system"] .theme-opt[data-theme-value="system"] {
+  @apply bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-zinc-50;
+}

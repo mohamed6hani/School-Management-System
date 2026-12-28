@@ -1,0 +1,15 @@
+# Security fixes for packages that other packages pull in.
+overrides:
+  "next>postcss": "8.5.35"
+  "next>sharp": "0.35.6"
+  "sharp>semver": "7.8.6"
+  "@prisma/config>deepmerge-ts": "8.0.0"
+  "@prisma/config>effect": "3.22.1"
+
+# Packages allowed to run their own install step.
+allowBuilds:
+  "@prisma/client": true
+  "@prisma/engines": true
+  esbuild: true
+  prisma: true
+  sharp: true

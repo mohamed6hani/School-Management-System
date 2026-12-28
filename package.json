@@ -1,0 +1,43 @@
+{
+  "name": "school-management-system",
+  "version": "0.1.0",
+  "description": "School management prototype with seven roles, grades, timetables and syllabus approval",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "next dev -p 3400",
+    "build": "next build",
+    "start": "next start -p 3400",
+    "db:preflight": "tsx scripts/preflight-school-scope.ts",
+    "db:prepare": "tsx scripts/prepare-school-scope.ts",
+    "db:push": "tsx scripts/preflight-school-scope.ts && tsx scripts/prepare-school-scope.ts && prisma db push && tsx scripts/backfill-school-scope.ts",
+    "db:scope": "tsx scripts/backfill-school-scope.ts",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:reset": "prisma db push --force-reset && tsx prisma/seed.ts",
+    "db:studio": "prisma studio",
+    "theme:check": "tsx scripts/theme-check.ts",
+    "test": "node --import tsx --test src/lib/rbac.test.ts src/lib/grades.test.ts src/lib/deployment.test.ts src/lib/security-headers.test.ts src/lib/tenant-integrity.test.ts src/middleware.test.ts scripts/school-scope.test.ts scripts/auth-boundary.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.16.2",
+    "better-auth": "^1.7.32",
+    "next": "15.5.31",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.13",
+    "@types/node": "^22.15.3",
+    "@types/react": "^19.1.10",
+    "@types/react-dom": "^19.1.7",
+    "prisma": "^6.16.2",
+    "tailwindcss": "^4.1.13",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.2"
+  }
+}

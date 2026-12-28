@@ -1,0 +1,10 @@
+node_modules
+.next
+# Generated Prisma client (project-local; see prisma/schema.prisma)
+/src/generated
+next-env.d.ts
+*.tsbuildinfo
+*.db
+*.db-journal
+backups/
+.env
